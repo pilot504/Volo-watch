@@ -3,7 +3,7 @@
 Volo volleyball drop-in watcher (DMV, excluding Springfield).
 
 Checks a Volo listing page every 30 minutes and sends a phone notification
-(via ntfy.sh) when a NEW volleyball drop-in/pickup shows up.
+(via ntfy.sh) when a NEW åvolleyball drop-in/pickup shows up.
 
 SETUP (one time)
   1. pip install playwright requests && playwright install chromium
@@ -83,7 +83,7 @@ def scrape(page, url, debug=False):
     lines = [l.strip() for l in page.inner_text("body").splitlines() if l.strip()]
     items, cur = [], None
     for l in lines:
-        if l.lower() in ("pickup", "drop-in", "drop in", "dropin"):
+        if l.lower() == "pickup":                         # pickups only, no drop-ins
             cur = [l]
         elif cur is not None:
             m = re.match(r"^(\d+)/(\d+) playing$", l)
