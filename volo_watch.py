@@ -36,7 +36,7 @@ import os
 # In GitHub Actions these come from repo secrets. Locally, edit the fallbacks.
 LISTING_URLS = [u.strip() for u in os.environ.get("VOLO_URLS", "").splitlines() if u.strip()]
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "change-me-to-a-secret-topic")
-CHECK_EVERY_MINUTES = 10
+CHECK_EVERY_MINUTES = 20
 
 MUST_CONTAIN = ["volleyball"]          # item text must include one of these
 EXCLUDE = ["springfield"]              # skip anything mentioning these
