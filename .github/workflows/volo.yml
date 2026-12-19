@@ -2,7 +2,7 @@ name: Volo volleyball watcher
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # every 30 min (GitHub may delay by several minutes)
+    - cron: "*/5 * * * *"   # every 30 min (GitHub may delay by several minutes)
   workflow_dispatch:          # lets you run it manually from the Actions tab
 
 permissions:
