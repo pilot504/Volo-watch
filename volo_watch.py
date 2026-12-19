@@ -36,7 +36,7 @@ import os
 # In GitHub Actions these come from repo secrets. Locally, edit the fallbacks.
 LISTING_URLS = [u.strip() for u in os.environ.get("VOLO_URLS", "").splitlines() if u.strip()]
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "change-me-to-a-secret-topic")
-CHECK_EVERY_MINUTES = 15
+CHECK_EVERY_MINUTES = 10
 
 MUST_CONTAIN = ["volleyball"]          # item text must include one of these
 EXCLUDE = ["springfield"]              # skip anything mentioning these
@@ -76,14 +76,29 @@ def scrape(page, url, debug=False):
     if debug:
         page.screenshot(path="page.png", full_page=True)
         Path("page.txt").write_text(page.inner_text("body"))
-    items = []
-    for el in page.query_selector_all(ITEM_SELECTOR):
-        text = " ".join(el.inner_text().split())
-        href = el.get_attribute("href") or ""
-        if href.startswith("/"):
-            href = "https://www.volosports.com" + href
-        if text:
-            items.append((text, href))
+    import re
+    # Parse the rendered page text. Each card looks like:
+    #   Pickup / Tuesday / Monday - Soccer - Adams Morgan / Venue / 12/22 · 8PM - 10PM
+    #   / $20/player / Open / All Skills / 3/20 playing
+    lines = [l.strip() for l in page.inner_text("body").splitlines() if l.strip()]
+    items, cur = [], None
+    for l in lines:
+        if l.lower() in ("pickup", "drop-in", "drop in", "dropin"):
+            cur = [l]
+        elif cur is not None:
+            m = re.match(r"^(\d+)/(\d+) playing$", l)
+            spots = re.search(r"(\d+)\s+spots?\s+left", l, re.I)
+            if m:
+                if int(m.group(1)) < int(m.group(2)):   # skip full games
+                    items.append((" | ".join(cur), url))
+                cur = None
+            elif spots:
+                items.append((" | ".join(cur), url))
+                cur = None
+            else:
+                cur.append(l)
+                if len(cur) > 15:                         # not a real card
+                    cur = None
     return items
 
 
