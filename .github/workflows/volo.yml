@@ -2,11 +2,15 @@ name: Volo volleyball watcher
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 20 min (GitHub may delay by several minutes)
+    - cron: "*/20 * * * *"   # every 20 min (GitHub may delay by several minutes)
   workflow_dispatch:          # lets you run it manually from the Actions tab
 
 permissions:
   contents: write             # needed to save the "already seen" list
+
+concurrency:
+  group: volo-watch           # never run two checks at the same time
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -29,19 +33,15 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python volo_watch.py --once
 
-      - name: Save debug output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug
-          path: |
-            page.png
-            page.txt
-          if-no-files-found: ignore
-
       - name: Save seen list
         run: |
           git config user.name "volo-bot"
           git config user.email "volo-bot@users.noreply.github.com"
           git add volo_seen.json || true
-          git diff --cached --quiet || (git commit -m "update seen list" && git pull --rebase -X theirs && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "update seen list"
+            for i in 1 2 3; do
+              git pull --rebase -X theirs && git push && break
+              sleep 5
+            done
+          fi
