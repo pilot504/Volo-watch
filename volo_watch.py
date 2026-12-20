@@ -60,7 +60,13 @@ def save_seen(seen):
 
 
 def notify(title, message, url=None):
-    headers = {"Title": title, "Priority": "4"}
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("America/New_York"))
+    minutes = now.hour * 60 + now.minute
+    # Max priority 8:30 AM - 11:30 PM Eastern; normal priority overnight.
+    loud = 8 * 60 + 30 <= minutes < 23 * 60 + 30
+    headers = {"Title": title, "Priority": "5" if loud else "3"}
     if url:
         headers["Click"] = url
     try:
