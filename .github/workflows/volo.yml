@@ -27,7 +27,7 @@ jobs:
         env:
           VOLO_URLS: ${{ secrets.VOLO_URLS }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python volo_watch.py --once --debug
+        run: python volo_watch.py --once
 
       - name: Save debug output
         if: always()
