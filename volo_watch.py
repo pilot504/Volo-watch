@@ -60,7 +60,7 @@ def save_seen(seen):
 
 
 def notify(title, message, url=None):
-    headers = {"Title": title, "Priority": "5"}
+    headers = {"Title": title, "Priority": "4"}
     if url:
         headers["Click"] = url
     try:
