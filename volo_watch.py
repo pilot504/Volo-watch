@@ -3,7 +3,7 @@
 Volo volleyball drop-in watcher (DMV, excluding Springfield).
 
 Checks a Volo listing page every 30 minutes and sends a phone notification
-(via ntfy.sh) when a NEW åvolleyball drop-in/pickup shows up.
+(via ntfy.sh) when a NEW volleyball drop-in/pickup shows up.
 
 SETUP (one time)
   1. pip install playwright requests && playwright install chromium
@@ -60,7 +60,7 @@ def save_seen(seen):
 
 
 def notify(title, message, url=None):
-    headers = {"Title": title,"Priorty":"5"}
+    headers = {"Title": title, "Priority": "5"}
     if url:
         headers["Click"] = url
     try:
